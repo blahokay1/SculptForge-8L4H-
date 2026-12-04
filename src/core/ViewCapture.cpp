@@ -675,9 +675,9 @@ bool frameFromArgs(Document& doc, const Args& a, CaptureFrame& f, std::string& e
 
 CaptureOptions optionsFromArgs(const Args& a) {
     CaptureOptions o;
-    o.resolution = std::clamp(int(argNumber(a, "resolution", 256)), 32, 1024);
-    o.smoothing = float(std::clamp(argNumber(a, "smoothing", 0.5), 0.0, 1.0));
-    o.edgeFade = float(std::clamp(argNumber(a, "edge_fade", 0.25), 0.0, 0.9));
+    o.resolution = clampArg(a, "resolution", int(argNumber(a, "resolution", 256)), 32, 1024);
+    o.smoothing = float(clampArg(a, "smoothing", argNumber(a, "smoothing", 0.5), 0.0, 1.0));
+    o.edgeFade = float(clampArg(a, "edge_fade", argNumber(a, "edge_fade", 0.25), 0.0, 0.9));
     o.fitPlane = argBool(a, "fit_plane", true);
     o.invert = argBool(a, "invert", false);
     return o;

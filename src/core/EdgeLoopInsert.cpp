@@ -584,8 +584,8 @@ void registerEdgeLoopCommands(CommandRegistry& reg) {
                      if (seed == kNoEdge) return {false, "Edge loop: select an edge first (Edges mode: click one)"};
                  }
                  EdgeLoopOptions o;
-                 o.count = int(std::clamp(argNumber(a, "count", 1.0), 1.0, double(EdgeLoopOptions::kMaxLoops)));
-                 o.slide = float(std::clamp(argNumber(a, "slide", 0.0), -1.0, 1.0));
+                 o.count = int(clampArg(a, "count", argNumber(a, "count", 1.0), 1.0, double(EdgeLoopOptions::kMaxLoops)));
+                 o.slide = float(clampArg(a, "slide", argNumber(a, "slide", 0.0), -1.0, 1.0));
                  Mesh out = m;
                  EdgeLoopResult r;
                  std::string error;

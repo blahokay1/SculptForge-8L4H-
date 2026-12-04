@@ -758,8 +758,8 @@ void registerCommands(CommandRegistry& registry, std::function<Settings()> setti
                  if (a.count("renderer")) return {false, "The render helper doesn't list the renderer \"" + r.renderer + "\""};
                  r.renderer.clear(); // (a saved choice the helper no longer has: its default)
              }
-             r.width = std::clamp(int(argNumber(a, "width", s.width)), 16, 16384);
-             r.height = std::clamp(int(argNumber(a, "height", s.height)), 16, 16384);
+             r.width = clampArg(a, "width", int(argNumber(a, "width", s.width)), 16, 16384);
+             r.height = clampArg(a, "height", int(argNumber(a, "height", s.height)), 16, 16384);
              r.format = ext == ".exr" ? "exr" : "png";
              r.studioLight = argBool(a, "light", s.studioLight);
              const auto objects = visiblePartObjects(doc, true);

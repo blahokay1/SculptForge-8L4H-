@@ -63,6 +63,7 @@
 #include "core/Timeline.h"
 #include "core/Voxel.h"
 #include "core/LegacyNames.h"
+#include "core/Script.h"
 #include "io/BridgeProtocol.h"
 #include "io/FbxIO.h"
 #include "io/GltfIO.h"
@@ -79,7 +80,10 @@
 #include <algorithm>
 #include <exception>
 #include <cctype>
+#include <cmath>
+#include <cstdio>
 #include <filesystem>
+#include <utility>
 #include <glm/gtc/matrix_transform.hpp>
 #include <sstream>
 
@@ -229,7 +233,7 @@ CommandRegistry::CommandRegistry() {
                  return {true, "Created sphere with " + std::to_string(doc.mesh.triangleCount()) + " triangles"};
              }
              if (argBool(a, "quad", false)) doc.setMesh(makeStartSphere(), "Sphere");
-             else doc.setMesh(makeIcosphere(std::clamp(int(argNumber(a, "subdivisions", 6)), 0, 8)), "Sphere");
+             else doc.setMesh(makeIcosphere(clampArg(a, "subdivisions", int(argNumber(a, "subdivisions", 6)), 0, 8)), "Sphere");
              doc.path.clear();
              return {true, "Created sphere with " + std::to_string(doc.mesh.triangleCount()) + " triangles"};
          }});
@@ -238,7 +242,7 @@ CommandRegistry::CommandRegistry() {
          "Replace the scene with a flat grid plane.",
          {{"resolution", T::Number, "Grid cells per side (1-2000). Default 128.", false}},
          [](Document& doc, const Args& a) -> CommandResult {
-             int res = std::clamp(int(argNumber(a, "resolution", 128)), 1, 2000);
+             int res = clampArg(a, "resolution", int(argNumber(a, "resolution", 128)), 1, 2000);
              doc.setMesh(makePlane(res), "Plane");
              doc.path.clear();
              return {true, "Created plane with " + std::to_string(doc.mesh.triangleCount()) + " triangles"};
@@ -361,7 +365,7 @@ CommandRegistry::CommandRegistry() {
              if (keeping && std::find(keep.begin(), keep.end(), 0) == keep.end())
                  return {false, "Remesh: everything is masked, so nothing would change"};
              VoxelRemeshNotes notes;
-             Mesh m = voxelRemesh(doc.mesh, std::clamp(int(argNumber(a, "resolution", kVoxelResolutionDefault)), kVoxelResolutionMin, kVoxelResolutionMax), &err,
+             Mesh m = voxelRemesh(doc.mesh, clampArg(a, "resolution", int(argNumber(a, "resolution", kVoxelResolutionDefault)), kVoxelResolutionMin, kVoxelResolutionMax), &err,
                                   [](float f) { // (progress and cancel for an MCP call, core/OpControl.h)
                                       opProgress(0.9f * f, "Remeshing");
                                       return !opCancelled();
@@ -394,8 +398,8 @@ CommandRegistry::CommandRegistry() {
              std::string err;
              if (!Image::load(argString(a, "path"), img, err)) return {false, err};
              ReliefOptions o;
-             o.depth = float(std::clamp(argNumber(a, "depth", o.depth), 0.01, 1.0));
-             o.resolution = int(std::clamp(argNumber(a, "resolution", o.resolution), 32.0, 2048.0));
+             o.depth = float(clampArg(a, "depth", argNumber(a, "depth", o.depth), 0.01, 1.0));
+             o.resolution = int(clampArg(a, "resolution", argNumber(a, "resolution", o.resolution), 32.0, 2048.0));
              o.invert = argBool(a, "invert", false);
              doc.replaceMeshUndoable(makeImageRelief(img, o), "Image Relief");
              doc.path.clear();
@@ -414,9 +418,9 @@ CommandRegistry::CommandRegistry() {
              std::string err;
              if (!Image::load(argString(a, "path"), img, err)) return {false, err};
              InflateOptions o;
-             o.thickness = float(std::clamp(argNumber(a, "thickness", 1.0), 0.1, 3.0));
-             o.resolution = int(std::clamp(argNumber(a, "resolution", o.resolution), 32.0, 512.0));
-             o.subdivisions = int(std::clamp(argNumber(a, "subdivisions", 1.0), 0.0, 3.0));
+             o.thickness = float(clampArg(a, "thickness", argNumber(a, "thickness", 1.0), 0.1, 3.0));
+             o.resolution = int(clampArg(a, "resolution", argNumber(a, "resolution", o.resolution), 32.0, 512.0));
+             o.subdivisions = int(clampArg(a, "subdivisions", argNumber(a, "subdivisions", 1.0), 0.0, 3.0));
              Mesh m = inflateSilhouette(img, o, &err);
              if (m.triangleCount() == 0) return {false, err};
              doc.replaceMeshUndoable(std::move(m), "Inflate Sketch");
@@ -443,7 +447,7 @@ CommandRegistry::CommandRegistry() {
              glm::mat4 proj = glm::ortho(-halfW, halfW, -halfH, halfH, 0.01f, size * 4.0f);
              glm::mat4 view = glm::lookAt(eye, b.center(), glm::vec3(0, 1, 0));
              ProjectOptions o;
-             o.depth = float(std::clamp(argNumber(a, "depth", 0.03), 0.001, 0.5)) * size;
+             o.depth = float(clampArg(a, "depth", argNumber(a, "depth", 0.03), 0.001, 0.5)) * size;
              o.invert = argBool(a, "invert", false);
              o.coverage = 1.0f;
              Mesh m = doc.mesh;
@@ -477,7 +481,7 @@ CommandRegistry::CommandRegistry() {
          "Divide (subdiv_divide), it keeps no lower levels to step back to. Can be cancelled between levels.",
          {{"levels", T::Number, "Number of subdivision levels to apply (1-4). Default 1.", false}},
          [](Document& doc, const Args& a) -> CommandResult {
-             int levels = std::clamp(int(argNumber(a, "levels", 1)), 1, 4);
+             int levels = clampArg(a, "levels", int(argNumber(a, "levels", 1)), 1, 4);
              size_t projected = doc.mesh.triangleCount();
              for (int i = 0; i < levels; ++i) projected *= 4;
              if (projected > kMaxSubdivideTriangles)
@@ -549,7 +553,7 @@ CommandRegistry::CommandRegistry() {
              size_t target = a.contains("triangles")
                                  ? size_t(std::max(4.0, argNumber(a, "triangles", 4)))
                                  : size_t(double(doc.mesh.triangleCount()) *
-                                          std::clamp(argNumber(a, "ratio", 0.5), 0.01, 1.0));
+                                          clampArg(a, "ratio", argNumber(a, "ratio", 0.5), 0.01, 1.0));
              Mesh m = decimate(doc.mesh, target, argBool(a, "keep_masked", false));
              if (opCancelled()) return {false, "Decimate cancelled; the scene is unchanged"};
              doc.replaceMeshUndoable(std::move(m), "Decimate", true);
@@ -607,7 +611,7 @@ CommandRegistry::CommandRegistry() {
           {"scale", T::Number, "Multiply positions (FBX units are centimetres). Default 100 (1 unit = 1 m).", false},
           {"only_active", T::Bool, "Export only the active Part (shown or not), not every visible Part. Default false.", false}},
          [](Document& doc, const Args& a) -> CommandResult {
-             const int levels = std::clamp(int(argNumber(a, "lods", 1)), 1, 8);
+             const int levels = clampArg(a, "lods", int(argNumber(a, "lods", 1)), 1, 8);
              const auto objects = visiblePartObjects(doc, false, argBool(a, "only_active", false));
              if (objects.empty()) return {false, "Nothing visible to export"};
              // One model per visible Part; with lods > 1 each gets its own LOD group (see FbxIO.h).
@@ -616,7 +620,7 @@ CommandRegistry::CommandRegistry() {
              for (size_t i = 0; i < objects.size(); ++i) {
                  FbxObject fo{objects[i].name, {objects[i].mesh}};
                  if (levels > 1) {
-                     lods[i] = generateLods(*objects[i].mesh, levels, float(std::clamp(argNumber(a, "ratio", 0.5), 0.1, 0.9)));
+                     lods[i] = generateLods(*objects[i].mesh, levels, float(clampArg(a, "ratio", argNumber(a, "ratio", 0.5), 0.1, 0.9)));
                      fo.lods.clear();
                      for (const auto& l : lods[i]) fo.lods.push_back(&l);
                  }
@@ -667,8 +671,8 @@ CommandRegistry::CommandRegistry() {
          [](Document& doc, const Args& a) -> CommandResult {
              const std::string pathArg = argString(a, "path");
              std::filesystem::path base(std::u8string(pathArg.begin(), pathArg.end()));
-             int levels = std::clamp(int(argNumber(a, "levels", 4)), 1, 8);
-             float ratio = float(std::clamp(argNumber(a, "ratio", 0.5), 0.1, 0.9));
+             int levels = clampArg(a, "levels", int(argNumber(a, "levels", 4)), 1, 8);
+             float ratio = float(clampArg(a, "ratio", argNumber(a, "ratio", 0.5), 0.1, 0.9));
              const auto objects = visiblePartObjects(doc, false, argBool(a, "only_active", false));
              if (objects.empty()) return {false, "Nothing visible to export"};
              // Every visible Part is decimated on its own; LOD n of each goes into <name>_LOD<n>.glb.
@@ -935,8 +939,8 @@ CommandRegistry::CommandRegistry() {
           {"keep", T::Number, "Fraction of the capture to keep per axis, trimming outliers (0.5-1). Default 0.98.", false}},
          [](Document& doc, const Args& a) -> CommandResult {
              if (doc.splats.empty()) return {false, "No splats loaded"};
-             const size_t removed = cleanSplats(doc.splats, float(std::clamp(argNumber(a, "min_opacity", 0.05), 0.0, 1.0)),
-                                                float(std::clamp(argNumber(a, "keep", 0.98), 0.5, 1.0)));
+             const size_t removed = cleanSplats(doc.splats, float(clampArg(a, "min_opacity", argNumber(a, "min_opacity", 0.05), 0.0, 1.0)),
+                                                float(clampArg(a, "keep", argNumber(a, "keep", 0.98), 0.5, 1.0)));
              doc.splatsChanged();
              return {true, "Removed " + std::to_string(removed) + " splats, " + std::to_string(doc.splats.size()) + " left"};
          }});
@@ -971,7 +975,7 @@ CommandRegistry::CommandRegistry() {
              const Mesh& visible = doc.partCount() == 1 && !doc.parts[0].array.active() ? doc.mesh : (merged = mergedVisibleMesh(doc));
              if (visible.triangleCount() == 0) return {false, "The mesh is empty"};
              MeshToSplatsOptions o;
-             o.count = size_t(std::clamp(argNumber(a, "count", 250000), 1000.0, 5000000.0));
+             o.count = size_t(clampArg(a, "count", argNumber(a, "count", 250000), 1000.0, 5000000.0));
              o.shading = argBool(a, "shading", true);
              doc.splats = meshToSplats(visible, o);
              doc.splats.name = doc.assetName();
@@ -1093,7 +1097,47 @@ bool anyOldValue(const Args& args) {
         if (oldNameValue(v)) return true;
     return false;
 }
+
+// The running execute()'s range notes (clampArg); null outside a command. Per thread: commands also run on workers.
+thread_local std::vector<std::string>* g_rangeNotes = nullptr;
 } // namespace
+
+void noteClampedArg(const Args& args, const std::string& key, double used) {
+    if (!g_rangeNotes || !args.contains(key)) return;
+    const double given = argNumber(args, key, used);
+    if (std::abs(given - used) <= 1e-6 * std::max(1.0, std::abs(used))) return; // (a float's rounding, not a move)
+    char buf[160];
+    std::snprintf(buf, sizeof buf, "%s %g is out of range: used %g", key.c_str(), given, used);
+    if (std::find(g_rangeNotes->begin(), g_rangeNotes->end(), buf) == g_rangeNotes->end()) g_rangeNotes->push_back(buf);
+}
+
+std::string fitArgs(const Command& cmd, Args& args) {
+    const auto specOf = [&](const std::string& key) -> const ParamSpec* {
+        for (const ParamSpec& p : cmd.params)
+            if (p.name == key) return &p;
+        return nullptr;
+    };
+    for (auto& [key, value] : args) {
+        const ParamSpec* spec = specOf(key);
+        if (!spec && legacy::isOld(key)) spec = specOf(legacy::modernize(key)); // execute() renames it
+        if (!spec) {
+            std::string takes;
+            for (const ParamSpec& p : cmd.params) takes += (takes.empty() ? ": " : ", ") + p.name;
+            return cmd.name + " has no parameter '" + key + "' (it takes" + (takes.empty() ? " none" : takes) + ")";
+        }
+        if (spec->type == ParamSpec::Type::String) {
+            if (!std::holds_alternative<std::string>(value)) value = formatValue(value);
+            continue;
+        }
+        const bool number = spec->type == ParamSpec::Type::Number;
+        if (number ? std::holds_alternative<double>(value) : std::holds_alternative<bool>(value)) continue;
+        std::string given = formatValue(value);
+        if (given.size() > 40) given = given.substr(0, 40) + "...";
+        return cmd.name + ": " + key + " must be " + (number ? "a number" : "true or false") + ", not " +
+               (std::holds_alternative<std::string>(value) ? "the text " : "") + given;
+    }
+    return {};
+}
 
 CommandResult CommandRegistry::execute(Document& doc, const std::string& name, const Args& givenArgs) const {
     const Command* cmd = find(name);
@@ -1120,10 +1164,15 @@ CommandResult CommandRegistry::execute(Document& doc, const std::string& name, c
             return {false, name + " failed"};
         }
     };
+    std::vector<std::string> rangeNotes;
+    std::vector<std::string>* const outerNotes = std::exchange(g_rangeNotes, &rangeNotes); // (a macro's steps nest)
     CommandResult r = run(args);
     if (!r.ok && anyOldValue(args)) // a name value an older version used: try today's; keep the first answer if it fails too
         if (CommandResult again = run(modernizedArgs(args, true)); again.ok) r = std::move(again);
+    g_rangeNotes = outerNotes;
     if (const std::string notice = doc.takeNotice(); !notice.empty() && r.ok) r.message += ". " + notice;
+    if (r.ok)
+        for (const std::string& note : rangeNotes) r.message += ". " + note;
     return r;
 }
 

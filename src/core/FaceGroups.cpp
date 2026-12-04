@@ -582,7 +582,7 @@ void registerFaceGroupCommands(CommandRegistry& reg) {
          "box becomes a group).",
          {{"angle", T::Number, "Largest normal deviation inside one group, in degrees (1-180). Default 30.", false}},
          [](Document& doc, const Args& a) -> CommandResult {
-             const float angle = float(std::clamp(argNumber(a, "angle", 30.0), 1.0, 180.0));
+             const float angle = float(clampArg(a, "angle", argNumber(a, "angle", 30.0), 1.0, 180.0));
              commitFaceGroups(doc, groupsByNormals(doc.mesh, angle), "Groups by Normals");
              return {true, groupSummary(doc.mesh)};
          }});

@@ -143,8 +143,8 @@ void registerRetopoCommands(CommandRegistry& reg) {
                  else if (!method.empty() && method != "v2" && method != "V2")
                      return {false, "Quad Remesh: method must be v2 or legacy"};
                  o.measureQuality = argBool(a, "quality", true);
-                 o.targetQuads = int(std::clamp(argNumber(a, "target", 5000), 16.0, 2'000'000.0));
-                 o.adaptive = float(std::clamp(argNumber(a, "adaptive", 0.5), 0.0, 1.0));
+                 o.targetQuads = int(clampArg(a, "target", argNumber(a, "target", 5000), 16.0, 2'000'000.0));
+                 o.adaptive = float(clampArg(a, "adaptive", argNumber(a, "adaptive", 0.5), 0.0, 1.0));
                  o.keepGroups = argBool(a, "keep_groups", false);
                  o.detectEdges = argBool(a, "detect_edges", true);
                  o.useVertexPaint = argBool(a, "use_vertexpaint", false);
@@ -154,10 +154,10 @@ void registerRetopoCommands(CommandRegistry& reg) {
                      o.symmetryAuto = false;
                      o.symmetryCenter = float(argNumber(a, "symmetry_center", 0.0));
                  }
-                 o.smoothIterations = int(std::clamp(argNumber(a, "smooth", 6), 0.0, 30.0));
+                 o.smoothIterations = int(clampArg(a, "smooth", argNumber(a, "smooth", 6), 0.0, 30.0));
                  o.seed = uint32_t(std::max(0.0, argNumber(a, "seed", 1)));
                  if (argBool(a, "guides", true)) o.guides = remeshGuides(doc.qremeshGuides);
-                 o.guideStrength = float(std::clamp(argNumber(a, "curves_strength", 50.0), 0.0, 100.0) / 100.0);
+                 o.guideStrength = float(clampArg(a, "curves_strength", argNumber(a, "curves_strength", 50.0), 0.0, 100.0) / 100.0);
                  Mesh out;
                  std::string err, keepNote;
                  QRemeshStats st;
@@ -203,9 +203,9 @@ void registerRetopoCommands(CommandRegistry& reg) {
               {"source", T::String, "Project only from the Part with this name (default: all visible ones).", false}},
              [](Document& doc, const Args& a) -> CommandResult {
                  ProjectOptions o;
-                 o.distance = float(std::clamp(argNumber(a, "distance", 0.02), 0.001, 1.0));
+                 o.distance = float(clampArg(a, "distance", argNumber(a, "distance", 0.02), 0.001, 1.0));
                  o.mean = argBool(a, "mean", false);
-                 o.blur = int(std::clamp(argNumber(a, "blur", 0), 0.0, 20.0));
+                 o.blur = int(clampArg(a, "blur", argNumber(a, "blur", 0), 0.0, 20.0));
                  o.geometry = argBool(a, "geometry", true);
                  o.vertexpaint = argBool(a, "vertexpaint", true);
                  int source = -1;

@@ -108,7 +108,7 @@ CommandResult textureLayerCommand(Document& doc, const std::string& verb, const 
         const int at = addTextureLayer(t, argString(a, "name"), t.activeLayer >= 0 && t.activeLayer < int(t.layers.size()) ? t.activeLayer : -2);
         TextureLayer& l = t.layers[size_t(at)];
         l.blend = blend;
-        l.opacity = std::clamp(float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
+        l.opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
         finishTextureUndo(r, m);
         doc.undo.push(std::move(r));
         return {true, "Added texture layer '" + l.name + "' (index " + std::to_string(at) + ", " + blendModeLabel(blend) + ")"};
@@ -131,7 +131,7 @@ CommandResult textureLayerCommand(Document& doc, const std::string& verb, const 
         TextureLayer& l = t.layers[size_t(i)];
         l.name = name;
         l.blend = blend;
-        if (a.contains("opacity")) l.opacity = std::clamp(float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
+        if (a.contains("opacity")) l.opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
         l.visible = argBool(a, "visible", l.visible);
         l.locked = argBool(a, "locked", l.locked);
         compositeTextureAll(t);

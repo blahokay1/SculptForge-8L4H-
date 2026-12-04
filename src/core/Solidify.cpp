@@ -195,7 +195,7 @@ void registerSolidifyCommands(CommandRegistry& reg) {
               {"both", T::Bool, "Centre the thickness on the surface, half each way. Default false.", false}},
              [](Document& doc, const Args& a) -> CommandResult {
                  SolidifyOptions o;
-                 o.thickness = float(std::clamp(argNumber(a, "thickness", 0.03), -1.0, 1.0));
+                 o.thickness = float(clampArg(a, "thickness", argNumber(a, "thickness", 0.03), -1.0, 1.0));
                  o.bothSides = argBool(a, "both", false);
                  std::string error;
                  Mesh out = solidifyMesh(doc.mesh, o, error);

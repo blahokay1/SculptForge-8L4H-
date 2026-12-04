@@ -1763,8 +1763,8 @@ bool sculptableOptionsFromArgs(const Args& a, SculptableOptions& o, std::string&
     }
     o.targetQuads = sculptablePresetQuads(preset);
     if (preset == SculptablePreset::SculptBase) o.levels = 2;
-    o.targetQuads = int(std::clamp(argNumber(a, "target", o.targetQuads), 0.0, 2'000'000.0));
-    o.levels = int(std::clamp(argNumber(a, "levels", o.levels), 0.0, 6.0));
+    o.targetQuads = int(clampArg(a, "target", argNumber(a, "target", o.targetQuads), 0.0, 2'000'000.0));
+    o.levels = int(clampArg(a, "levels", argNumber(a, "levels", o.levels), 0.0, 6.0));
     o.adaptive = float(argNumber(a, "adaptive", o.adaptive));
     o.symmetry = argBool(a, "symmetry", o.symmetry);
     o.seed = uint32_t(std::max(argNumber(a, "seed", 1.0), 0.0));
@@ -1913,11 +1913,11 @@ void registerSculptableCommands(CommandRegistry& reg) {
                  const std::string kind = argString(a, "kind", "head");
                  if (kind != "head" && kind != "object") return {false, "kind must be head or object"};
                  TestCaptureOptions o;
-                 o.count = size_t(std::clamp(argNumber(a, "count", 200000.0), 10000.0, 5000000.0));
-                 o.floaters = size_t(std::clamp(argNumber(a, "floaters", 12.0), 0.0, 1000.0));
+                 o.count = size_t(clampArg(a, "count", argNumber(a, "count", 200000.0), 10000.0, 5000000.0));
+                 o.floaters = size_t(clampArg(a, "floaters", argNumber(a, "floaters", 12.0), 0.0, 1000.0));
                  o.interior = o.count / 20;
                  o.openBottom = argBool(a, "open_bottom", false);
-                 o.shDegree = int(std::clamp(argNumber(a, "sh_degree", 0.0), 0.0, 3.0));
+                 o.shDegree = int(clampArg(a, "sh_degree", argNumber(a, "sh_degree", 0.0), 0.0, 3.0));
                  doc.splats = makeTestCapture(kind == "head" ? makeTestHead(6) : makeTestObject(), o);
                  doc.splats.name = kind == "head" ? "Test Head" : "Test Mug";
                  doc.splatsChanged();

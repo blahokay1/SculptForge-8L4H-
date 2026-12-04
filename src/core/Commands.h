@@ -10,6 +10,7 @@
 
 #include "core/Document.h"
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <string>
@@ -60,5 +61,20 @@ private:
 double argNumber(const Args& args, const std::string& key, double fallback);
 bool argBool(const Args& args, const std::string& key, bool fallback);
 std::string argString(const Args& args, const std::string& key, const std::string& fallback = {});
+
+// A number argument brought into the range a command takes: std::clamp, and when the caller's own value (not a
+// default) had to move, the running execute() says so after its result: "subdivisions 99 is out of range: used 8".
+void noteClampedArg(const Args& args, const std::string& key, double used);
+template <class T>
+T clampArg(const Args& args, const std::string& key, T value, T lo, T hi) {
+    const T used = std::clamp(value, lo, hi);
+    if (used != value) noteClampedArg(args, key, double(used));
+    return used;
+}
+
+// An AI tool's arguments for `cmd` (the MCP boundary; scripts, the console and Python stay as lenient as execute()):
+// only parameters the command lists, each of its type. A number or true / false for a text parameter becomes that
+// text, as in a macro (core/Macro.cpp). "" when they fit, else why not, for the tool to read.
+std::string fitArgs(const Command& cmd, Args& args);
 
 } // namespace sf

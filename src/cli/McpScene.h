@@ -1,11 +1,13 @@
 // SculptForge - open source digital sculpting
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What an agent reads without parsing text, for the headless MCP server (cli/McpServer.h):
-//   - structuredContent: every tools/call result carries the numbers of the scene after the call (triangles,
-//     vertices, bounds, Parts, undo depth, how long it took); tools/list gives every tool the matching outputSchema;
-//   - resources (resources/list, resources/read, resources/templates/list): the scene, its Parts, one Part in
-//     detail and the undo history as JSON, read-only (no tool call, no undo step).
+// What an agent reads without parsing text, for the headless MCP server (cli/McpServer.h) and, for its commands'
+// results, live mode (app/PanelAiLink.cpp):
+//   - structuredContent: a tools/call result carries the numbers of the scene after the call (triangles,
+//     vertices, bounds, Parts, undo depth, how long it took); tools/list gives each such tool the matching
+//     outputSchema;
+//   - resources (resources/list, resources/read, resources/templates/list; headless only): the scene, its Parts, one
+//     Part in detail and the undo history as JSON, read-only (no tool call, no undo step).
 // Both leave out the scene's numbers when the studio's policy (core/ManagedPolicy.h) doesn't let AI tools read ("info").
 #pragma once
 

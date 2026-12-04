@@ -637,11 +637,11 @@ void registerMeshMapCommands(CommandRegistry& reg) {
                  std::string err;
                  if (a.contains("maps") && !parseMeshMaps(argString(a, "maps"), kinds, err)) return {false, err};
                  MeshMapSettings st;
-                 st.aoRays = std::clamp(int(argNumber(a, "ao_rays", 24)), 1, 512);
-                 st.aoDistance = std::clamp(float(argNumber(a, "ao_distance", st.aoDistance)), 0.001f, 1.0f);
-                 st.thicknessRays = std::clamp(int(argNumber(a, "thickness_rays", 12)), 1, 512);
-                 st.thicknessDistance = std::clamp(float(argNumber(a, "thickness_distance", st.thicknessDistance)), 0.001f, 1.0f);
-                 st.curvatureRadius = std::clamp(float(argNumber(a, "curvature_radius", st.curvatureRadius)), 0.0001f, 1.0f);
+                 st.aoRays = clampArg(a, "ao_rays", int(argNumber(a, "ao_rays", 24)), 1, 512);
+                 st.aoDistance = clampArg(a, "ao_distance", float(argNumber(a, "ao_distance", st.aoDistance)), 0.001f, 1.0f);
+                 st.thicknessRays = clampArg(a, "thickness_rays", int(argNumber(a, "thickness_rays", 12)), 1, 512);
+                 st.thicknessDistance = clampArg(a, "thickness_distance", float(argNumber(a, "thickness_distance", st.thicknessDistance)), 0.001f, 1.0f);
+                 st.curvatureRadius = clampArg(a, "curvature_radius", float(argNumber(a, "curvature_radius", st.curvatureRadius)), 0.0001f, 1.0f);
                  auto set = std::make_shared<MeshMapSet>();
                  if (tex.meshMaps) set->revision = tex.meshMaps->revision;
                  if (!bakeMeshMaps(m, tex.width, tex.height, kinds, st, *set, err)) return {false, err};

@@ -652,7 +652,7 @@ CommandResult acceptPreview(Document& doc) {
 
 CommandResult runExtract(Document& doc, const Args& a) {
     ExtractOptions o;
-    o.thickness = std::clamp(float(argNumber(a, "thickness", o.thickness)), -1.0f, 1.0f);
+    o.thickness = clampArg(a, "thickness", float(argNumber(a, "thickness", o.thickness)), -1.0f, 1.0f);
     o.smooth = std::clamp(int(std::lround(argNumber(a, "smooth", o.smooth))), 0, 50);
     o.doubleSided = argBool(a, "double", false);
     o.triangleCorners = argBool(a, "triangle_corners", false);

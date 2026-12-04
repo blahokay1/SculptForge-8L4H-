@@ -183,11 +183,11 @@ NoiseSettings NoiseSettings::fromArgs(const Args& a) {
     NoiseSettings s;
     NoiseType t;
     if (noiseTypeFromName(argString(a, "type", "Bumps"), t)) s.type = t;
-    s.scale = std::clamp(float(argNumber(a, "scale", s.scale)), 1.0f, 2000.0f);
-    s.strength = std::clamp(float(argNumber(a, "strength", s.strength)), -100.0f, 100.0f);
-    s.detail = std::clamp(int(argNumber(a, "detail", s.detail)), 1, 6);
-    s.seed = uint32_t(std::clamp(argNumber(a, "seed", s.seed), 0.0, 4294967295.0));
-    s.maskMagnify = std::clamp(float(argNumber(a, "mask_magnify", s.maskMagnify)), 0.0f, 10.0f);
+    s.scale = clampArg(a, "scale", float(argNumber(a, "scale", s.scale)), 1.0f, 2000.0f);
+    s.strength = clampArg(a, "strength", float(argNumber(a, "strength", s.strength)), -100.0f, 100.0f);
+    s.detail = clampArg(a, "detail", int(argNumber(a, "detail", s.detail)), 1, 6);
+    s.seed = uint32_t(clampArg(a, "seed", argNumber(a, "seed", s.seed), 0.0, 4294967295.0));
+    s.maskMagnify = clampArg(a, "mask_magnify", float(argNumber(a, "mask_magnify", s.maskMagnify)), 0.0f, 10.0f);
     s.symmetric = argBool(a, "symmetric", s.symmetric);
     const std::string curve = argString(a, "curve");
     if (!curve.empty()) s.curve = noiseCurveFromText(curve);

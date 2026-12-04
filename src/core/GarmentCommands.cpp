@@ -94,8 +94,8 @@ CommandResult seamCommand(Document& doc, const Args& a) {
         if (!(e >= 1 && e <= double(pat.panels[sd.panel].points.size())))
             return {false, "No edge " + std::to_string(int(e)) + " on " + pat.panels[sd.panel].name};
         sd.edge = uint32_t(e) - 1;
-        sd.t0 = float(std::clamp(argNumber(a, p + "from", 0.0), 0.0, 1.0));
-        sd.t1 = float(std::clamp(argNumber(a, p + "to", 1.0), 0.0, 1.0));
+        sd.t0 = float(clampArg(a, p + "from", argNumber(a, p + "from", 0.0), 0.0, 1.0));
+        sd.t1 = float(clampArg(a, p + "to", argNumber(a, p + "to", 1.0), 0.0, 1.0));
     }
     s.flipped = argBool(a, "flipped", false);
     if (!addSeam(pat, s, error)) return {false, error};
@@ -157,7 +157,7 @@ void registerGarmentCommands(CommandRegistry& reg) {
                      pat = std::move(old);
                  }
                  if (a.count("particle_mm"))
-                     pat.particleDistance = float(std::clamp(argNumber(a, "particle_mm", 15.0), 2.0, 200.0));
+                     pat.particleDistance = float(clampArg(a, "particle_mm", argNumber(a, "particle_mm", 15.0), 2.0, 200.0));
                  const std::string sizes = changed.empty() ? "" : " (size chart: " + changed + " set)";
                  if (pat.empty()) {
                      doc.projectSettings.set("garment", patternToJson(pat)); // an empty pattern to draw in
@@ -304,8 +304,8 @@ void registerGarmentCommands(CommandRegistry& reg) {
                  CommandResult r;
                  Pattern pat;
                  if (!loadOrFail(doc, pat, r)) return r;
-                 if (a.count("particle_mm")) pat.particleDistance = float(std::clamp(argNumber(a, "particle_mm", 15), 2.0, 200.0));
-                 if (a.count("thickness_mm")) pat.thickness = float(std::clamp(argNumber(a, "thickness_mm", 2), 0.0, 100.0));
+                 if (a.count("particle_mm")) pat.particleDistance = float(clampArg(a, "particle_mm", argNumber(a, "particle_mm", 15), 2.0, 200.0));
+                 if (a.count("thickness_mm")) pat.thickness = float(clampArg(a, "thickness_mm", argNumber(a, "thickness_mm", 2), 0.0, 100.0));
                  if (a.count("fabric")) {
                      const std::string f = lower(argString(a, "fabric"));
                      if (f != "silk" && f != "cotton" && f != "denim" && f != "leather") return {false, "Unknown fabric \"" + f + "\""};
@@ -468,7 +468,7 @@ void registerGarmentCommands(CommandRegistry& reg) {
                  } else if (op == "split") {
                      uint32_t e;
                      if (!edgeArg(e)) return {false, "No such edge on " + p.name};
-                     splitEdge(pat, i, e, float(std::clamp(argNumber(a, "t", 0.5), 0.01, 0.99)));
+                     splitEdge(pat, i, e, float(clampArg(a, "t", argNumber(a, "t", 0.5), 0.01, 0.99)));
                      done = "Split " + edgeName(pat, i, e);
                  } else if (op == "remove_point") {
                      const double v = argNumber(a, "point", 0);
@@ -477,7 +477,7 @@ void registerGarmentCommands(CommandRegistry& reg) {
                      if (!validPanel(pat.panels[i], error)) return {false, error};
                      done = "Removed point " + std::to_string(int(v)) + " of " + pat.panels[i].name;
                  } else if (op == "move") {
-                     const glm::vec2 d(float(std::clamp(argNumber(a, "dx", 0), -1e5, 1e5)), float(std::clamp(argNumber(a, "dy", 0), -1e5, 1e5)));
+                     const glm::vec2 d(float(clampArg(a, "dx", argNumber(a, "dx", 0), -1e5, 1e5)), float(clampArg(a, "dy", argNumber(a, "dy", 0), -1e5, 1e5)));
                      for (glm::vec2& q : p.points) q += d;
                      for (EdgeCurve& c : p.curves) c.c1 += d, c.c2 += d;
                      if (!validPanel(p, error)) return {false, error};

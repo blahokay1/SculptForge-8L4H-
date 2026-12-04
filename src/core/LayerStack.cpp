@@ -751,7 +751,7 @@ bool materialArgs(const Args& a, BrushMaterial& m, std::string& error) {
     }
     auto value = [&](const char* key, float& v, Channel c) {
         if (!a.contains(key)) return;
-        v = std::clamp(float(argNumber(a, key, v)), 0.0f, 1.0f);
+        v = clampArg(a, key, float(argNumber(a, key, v)), 0.0f, 1.0f);
         given |= channelBit(c);
     };
     value("roughness", m.roughness, Channel::Roughness);
@@ -794,7 +794,7 @@ bool effectArgs(const Args& a, MaskEffect& e, std::string& error) {
     if (a.contains("blend") && !parseMaskBlend(argString(a, "blend"), e.blend))
         return error = "Unknown blend (replace, multiply, add, subtract, min, max, screen)", false;
     auto f = [&](const char* key, float& v, float lo, float hi) {
-        if (a.contains(key)) v = std::clamp(float(argNumber(a, key, v)), lo, hi);
+        if (a.contains(key)) v = clampArg(a, key, float(argNumber(a, key, v)), lo, hi);
     };
     f("mask_opacity", e.opacity, 0.0f, 1.0f);
     f("level", e.level, 0.0f, 1.0f);
@@ -809,8 +809,8 @@ bool effectArgs(const Args& a, MaskEffect& e, std::string& error) {
     f("out_high", e.outHigh, 0.0f, 1.0f);
     f("radius", e.radius, 0.0f, 64.0f);
     f("value", e.value, 0.0f, 1.0f);
-    if (a.contains("octaves")) e.octaves = std::clamp(int(argNumber(a, "octaves", e.octaves)), 1, 8);
-    if (a.contains("seed")) e.seed = uint32_t(std::clamp(argNumber(a, "seed", e.seed), 0.0, 1e6));
+    if (a.contains("octaves")) e.octaves = clampArg(a, "octaves", int(argNumber(a, "octaves", e.octaves)), 1, 8);
+    if (a.contains("seed")) e.seed = uint32_t(clampArg(a, "seed", argNumber(a, "seed", e.seed), 0.0, 1e6));
     if (a.contains("enabled")) e.enabled = argBool(a, "enabled", true);
     if (a.contains("direction")) {
         glm::vec3 d;

@@ -274,18 +274,19 @@ std::string AiLinkSession::listReply(const Json& id, Json tools) {
     return r.dump();
 }
 
-std::string AiLinkSession::resultReply(const Json& id, bool ok, const std::string& text) {
+std::string AiLinkSession::resultReply(const Json& id, bool ok, const std::string& text, Json structured) {
     Json t = Json::object();
     t.set("type", "text");
     t.set("text", text);
     Json content = Json::array();
     content.push(std::move(t));
-    return contentReply(id, std::move(content), !ok);
+    return contentReply(id, std::move(content), !ok, std::move(structured));
 }
 
-std::string AiLinkSession::contentReply(const Json& id, Json content, bool isError) {
+std::string AiLinkSession::contentReply(const Json& id, Json content, bool isError, Json structured) {
     Json result = Json::object();
     result.set("content", std::move(content));
+    if (!structured.isNull()) result.set("structuredContent", std::move(structured));
     result.set("isError", isError);
     Json r = Json::object();
     r.set("jsonrpc", "2.0");
@@ -349,6 +350,7 @@ bool jsonToArgs(const Json& arguments, Args& out) {
     if (arguments.isNull()) return true;
     if (!arguments.isObject() || arguments.members().size() > 64) return false;
     for (const auto& [key, value] : arguments.members()) {
+        if (value.isNull()) continue; // (an optional parameter some clients send empty: left out)
         if (value.isBool()) out[key] = value.asBool();
         else if (value.isNumber()) out[key] = value.asNumber();
         else if (value.isString()) out[key] = value.asString();

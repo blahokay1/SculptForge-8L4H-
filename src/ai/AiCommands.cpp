@@ -60,7 +60,7 @@ CommandResult importGenerated(Document& doc, const Args& a, const GeneratorResul
     if (mode != GeneratedRemesh::Off) {
         std::string err;
         Mesh m;
-        if (!remeshGenerated(doc.mesh, mode, std::clamp(int(argNumber(a, "resolution", 256)), 64, 512),
+        if (!remeshGenerated(doc.mesh, mode, clampArg(a, "resolution", int(argNumber(a, "resolution", 256)), 64, 512),
                              int(argNumber(a, "levels", 1)), m, err, &st))
             return {false, "Generated, but remeshing failed: " + err};
         doc.setMesh(std::move(m));

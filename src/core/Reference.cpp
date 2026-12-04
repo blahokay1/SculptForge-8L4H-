@@ -431,7 +431,7 @@ void registerReferenceCommands(CommandRegistry& registry) {
                           if (!loadReferenceFile(argString(a, keys[k]), pair[k], err)) return {false, err};
                           pair[k].mode = ReferenceMode::Scene;
                           pair[k].plane = k == 0 ? ReferencePlane::Front : ReferencePlane::Side;
-                          pair[k].opacity = std::clamp(float(argNumber(a, "opacity", 0.5)), 0.0f, 1.0f);
+                          pair[k].opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", 0.5)), 0.0f, 1.0f);
                           pair[k].placeInScene(doc.visibleBounds());
                       }
                       doc.references.push_back(std::move(pair[0]));

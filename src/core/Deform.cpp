@@ -732,7 +732,7 @@ void registerDeformCommands(CommandRegistry& reg) {
         reg.add({deformCommand(op), std::string(kWhat[i]) + tail, params,
                  [op, lo, hi, def](Document& doc, const Args& a) -> CommandResult {
                      DeformOptions o;
-                     o.amount = float(std::clamp(argNumber(a, "amount", double(def)), double(lo), double(hi)));
+                     o.amount = float(clampArg(a, "amount", argNumber(a, "amount", double(def)), double(lo), double(hi)));
                      o.useMask = argBool(a, "masked", true);
                      o.keepVolume = argBool(a, "keep_volume", false);
                      std::string err;

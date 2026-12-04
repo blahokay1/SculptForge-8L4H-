@@ -172,7 +172,7 @@ CommandResult runTransform(Document& doc, const Args& a) {
     if (scale.x <= 0.0f || scale.y <= 0.0f || scale.z <= 0.0f)
         return {false, "Scale must be above 0 (mirroring would turn the surface inside out)"};
     const bool useMask = argBool(a, "masked", true);
-    const float falloff = std::clamp(float(argNumber(a, "falloff", 0)), 0.0f, 1.0f);
+    const float falloff = clampArg(a, "falloff", float(argNumber(a, "falloff", 0)), 0.0f, 1.0f);
     const bool all = argBool(a, "all", false);
     const uint32_t folder = argBool(a, "folder", false) ? doc.activePartInfo().folder : 0; // #96
     Symmetry sym{false, false, false};

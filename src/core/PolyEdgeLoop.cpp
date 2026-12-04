@@ -40,8 +40,8 @@ bool polyEdgeLoop(const PolyOpInput& in, PolyOpOutput& out, std::string& error) 
         return false;
     }
     EdgeLoopOptions o;
-    o.count = int(std::lround(std::clamp(argNumber(in.args, "count", 1.0), 1.0, double(kMaxCount))));
-    o.slide = float(std::clamp(argNumber(in.args, "position", 0.5), 0.0, 1.0) * 2.0 - 1.0);
+    o.count = int(std::lround(clampArg(in.args, "count", argNumber(in.args, "count", 1.0), 1.0, double(kMaxCount))));
+    o.slide = float(clampArg(in.args, "position", argNumber(in.args, "position", 0.5), 0.0, 1.0) * 2.0 - 1.0);
 
     out.mesh = in.mesh;
     out.element = PolyElement::Edges;

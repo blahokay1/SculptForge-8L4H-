@@ -573,7 +573,7 @@ void registerPaintLayerCommands(CommandRegistry& reg) {
                  const int at = addPaintLayer(m, argString(a, "name"), validLayer(m, m.activePaintLayer) ? m.activePaintLayer : -2);
                  PaintLayer& l = m.paintLayers[size_t(at)];
                  l.blend = blend;
-                 l.opacity = std::clamp(float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
+                 l.opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
                  if (fresh) m.markAllDirty(); // colours may have just been allocated
                  doc.undo.push(std::move(r));
                  return {true, "Added paint layer '" + l.name + "' (index " + std::to_string(at) + ", " + blendModeLabel(blend) + ")"};
@@ -608,7 +608,7 @@ void registerPaintLayerCommands(CommandRegistry& reg) {
                  PaintLayer& l = m.paintLayers[size_t(i)];
                  l.name = name;
                  l.blend = blend;
-                 if (a.contains("opacity")) l.opacity = std::clamp(float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
+                 if (a.contains("opacity")) l.opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", 1.0)), 0.0f, 1.0f);
                  l.visible = argBool(a, "visible", l.visible);
                  l.locked = argBool(a, "locked", l.locked);
                  compositePaintAll(m);

@@ -65,6 +65,7 @@ Json toolList(const CommandRegistry& registry) {
         schema.set("type", "object");
         schema.set("properties", props);
         schema.set("required", required);
+        schema.set("additionalProperties", false); // (any other name is refused: fitArgs)
         Json tool = Json::object();
         tool.set("name", c.name);
         tool.set("description", c.description);
@@ -119,6 +120,7 @@ CommandResult callRegistryTool(const CommandRegistry& registry, Document& doc, c
     if (!command || hiddenFromAgents(name)) return {false, "Unknown tool: " + name};
     Args args;
     for (const auto& [key, value] : arguments.members()) {
+        if (value.isNull()) continue; // (an optional parameter some clients send empty: left out)
         if (value.isBool()) args[key] = value.asBool();
         else if (value.isNumber()) args[key] = value.asNumber();
         else if (value.isString()) args[key] = value.asString();
@@ -135,6 +137,8 @@ CommandResult callRegistryTool(const CommandRegistry& registry, Document& doc, c
     const auto start = std::chrono::steady_clock::now();
     if (!policyAllows(*command, &why)) r = {false, why};
     else if (audit::required() && !audit::writable(&why)) r = {false, why};
+    else if (!arguments.isNull() && !arguments.isObject()) r = {false, name + ": `arguments` must be an object"};
+    else if (std::string problem = fitArgs(*command, args); !problem.empty()) r = {false, problem};
     else r = registry.execute(doc, name, args);
     entry.ok = r.ok;
     entry.message = r.message;

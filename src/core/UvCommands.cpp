@@ -26,7 +26,7 @@ using T = ParamSpec::Type;
 const char* kNoUvs = "The Part has no UVs: unwrap it first (UV Editor > Unwrap, or uv_unwrap)";
 
 int resolutionArg(const Document& doc, const Args& a) {
-    if (a.contains("resolution")) return std::clamp(int(argNumber(a, "resolution", kDefaultTextureSize)), 64, 16384);
+    if (a.contains("resolution")) return clampArg(a, "resolution", int(argNumber(a, "resolution", kDefaultTextureSize)), 64, 16384);
     return doc.mesh.texture ? std::max(doc.mesh.texture->width, doc.mesh.texture->height) : kDefaultTextureSize;
 }
 
@@ -63,18 +63,18 @@ std::string gridNote(const UvPackResult& p, const UvPackOptions& o) {
 UvPackOptions uvPackOptions(const Document& doc, const Args& a) {
     UvPackOptions o;
     o.resolution = resolutionArg(doc, a);
-    o.marginPx = float(std::clamp(argNumber(a, "margin", 8.0), 0.0, 256.0));
+    o.marginPx = float(clampArg(a, "margin", argNumber(a, "margin", 8.0), 0.0, 256.0));
     o.rotate = argBool(a, "rotate", true);
-    o.tiles = std::clamp(int(argNumber(a, "tiles", 1)), 1, 100);
+    o.tiles = clampArg(a, "tiles", int(argNumber(a, "tiles", 1)), 1, 100);
     // A Columns x Rows grid (the UV Editor's Pack target): `columns` wide, `rows` high (or `tiles` in that width).
     if (a.contains("columns") || a.contains("rows")) {
-        o.columns = std::clamp(int(argNumber(a, "columns", 10)), 1, 10);
-        if (a.contains("rows")) o.tiles = o.columns * std::clamp(int(argNumber(a, "rows", 1)), 1, 10);
+        o.columns = clampArg(a, "columns", int(argNumber(a, "columns", 10)), 1, 10);
+        if (a.contains("rows")) o.tiles = o.columns * clampArg(a, "rows", int(argNumber(a, "rows", 1)), 1, 10);
         else if (!a.contains("tiles")) o.tiles = o.columns;
     }
     o.equalDensity = argBool(a, "equal_density", true);
     o.density = float(std::max(argNumber(a, "density", 0.0), 0.0));
-    o.firstTile = std::clamp(int(argNumber(a, "first_tile", 1001)), 1001, 1100);
+    o.firstTile = clampArg(a, "first_tile", int(argNumber(a, "first_tile", 1001)), 1001, 1100);
     return o;
 }
 
@@ -167,7 +167,7 @@ void registerUvCommands(CommandRegistry& reg) {
                  if (a.contains("method") && !parseUvUnwrapMethod(argString(a, "method"), o.method))
                      return {false, "method must be isometric, conformal, facegroups, planar, unfold or auto"};
                  o.resolution = resolutionArg(doc, a);
-                 o.iterations = std::clamp(int(argNumber(a, "iterations", 10)), 0, 100);
+                 o.iterations = clampArg(a, "iterations", int(argNumber(a, "iterations", 10)), 0, 100);
                  o.packing = uvPackOptions(doc, a);
                  o.pack = argBool(a, "pack", o.method != UvUnwrapMethod::Unfold);
                  const bool haveSel = doc.uvSelection.valid(m) && !doc.uvSelection.empty();

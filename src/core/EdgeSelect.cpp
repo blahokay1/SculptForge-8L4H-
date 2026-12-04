@@ -427,7 +427,7 @@ void registerEdgeCommands(CommandRegistry& reg) {
                      return {true, head + edgeSelectionText(sel)};
                  }
                  if (op == "angle") {
-                     const float deg = float(std::clamp(argNumber(a, "degrees", 30.0), 0.0, 180.0));
+                     const float deg = float(clampArg(a, "degrees", argNumber(a, "degrees", 30.0), 0.0, 180.0));
                      edgeSelectByAngle(m, sel, deg, argBool(a, "within", false));
                      char head[64];
                      std::snprintf(head, sizeof head, "Edges sharper than %g degrees: ", double(deg));
@@ -466,7 +466,7 @@ void registerEdgeCommands(CommandRegistry& reg) {
                  if (argBool(a, "info", false)) return {true, summary()};
                  const float value = argBool(a, "clear", false)
                                          ? 0.0f
-                                         : float(std::clamp(argNumber(a, "value", 1.0), 0.0, 1.0));
+                                         : float(clampArg(a, "value", argNumber(a, "value", 1.0), 0.0, 1.0));
                  std::vector<uint8_t> creased;
                  if (argBool(a, "all", false)) {
                      creased.assign(topo.edgeCount(), 0);

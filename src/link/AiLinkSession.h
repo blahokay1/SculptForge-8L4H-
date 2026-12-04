@@ -95,8 +95,10 @@ public:
     AiLinkPolicy policy;
 
     static std::string listReply(const Json& id, Json tools);
-    static std::string resultReply(const Json& id, bool ok, const std::string& text);
-    static std::string contentReply(const Json& id, Json content, bool isError);
+    // `structured`: the result's structuredContent, which a tool listed with an outputSchema must send unless it
+    // answers isError (cli/McpScene.h mcpStructuredResult); null: none.
+    static std::string resultReply(const Json& id, bool ok, const std::string& text, Json structured = Json());
+    static std::string contentReply(const Json& id, Json content, bool isError, Json structured = Json());
     static std::string errorReply(const Json& id, int code, const std::string& message);
     static std::string declinedReply(const Json& id, const std::string& name);
 

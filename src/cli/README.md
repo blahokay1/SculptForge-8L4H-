@@ -39,6 +39,9 @@ claude mcp add sculptforge -- sculptforge-cli --mcp     # Claude Code; Help > Co
 
 - **Same commands, same undo.** Agents get no private door: each call goes through the command registry as a user's
   would, and is one undo step (or part of a `batch`).
+- **Arguments are checked.** A parameter the command doesn't list, a value of the wrong type or `arguments` that
+  aren't an object are refused with the reason (`fitArgs` in [core/Commands.h](../core/Commands.h)); a number brought
+  into range is said in the result. Scripts and the console stay lenient.
 - **Not everything is exposed.** `pack_install`, `pack_remove`, `pack_enable`, `pack_disable` and every `plugin_*`
   command are hidden from agents (`hiddenFromAgents` in `McpServer.cpp`): installing or running code is the user's
   decision. Python scripts cannot be started by an AI tool either (see the security guide below).

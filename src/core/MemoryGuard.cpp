@@ -426,7 +426,7 @@ size_t commandMemoryNeed(const Mesh& mesh, const std::string& name, const Args& 
     const double nt = double(mesh.triangleCount());
     if (nt <= 0.0) return 0;
     if (name == "subdivide") { // Loop: 4x a level
-        const int levels = std::clamp(int(argNumber(args, "levels", 1)), 1, 4);
+        const int levels = clampArg(args, "levels", int(argNumber(args, "levels", 1)), 1, 4);
         return bytes(nt * std::pow(4.0, levels) * kMeshBytesPerTriangle);
     }
     if (name == "subdiv_divide") { // (the projection subdivDivide makes)

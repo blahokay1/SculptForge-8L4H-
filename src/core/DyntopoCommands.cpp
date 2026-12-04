@@ -51,10 +51,10 @@ void registerDyntopoCommands(CommandRegistry& registry) {
                           const std::string why = dyntopoBlocker(doc.mesh);
                           if (!why.empty()) return {false, why + " (or pass freeze_levels=true)"};
                       }
-                      if (a.count("detail")) s.detail = float(std::clamp(argNumber(a, "detail", 50.0), 0.0, 100.0) / 100.0);
+                      if (a.count("detail")) s.detail = float(clampArg(a, "detail", argNumber(a, "detail", 50.0), 0.0, 100.0) / 100.0);
                       s.constantDetail = argBool(a, "constant", s.constantDetail);
                       if (a.count("smooth_remesh"))
-                          s.smoothRemesh = float(std::clamp(argNumber(a, "smooth_remesh", 100.0), 0.0, 100.0) / 100.0);
+                          s.smoothRemesh = float(clampArg(a, "smooth_remesh", argNumber(a, "smooth_remesh", 100.0), 0.0, 100.0) / 100.0);
                       s.enabled = enable;
                       return {true, frozen.empty() ? dyntopoSummary(s) : frozen + ". " + dyntopoSummary(s)};
                   }});

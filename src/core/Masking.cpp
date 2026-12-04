@@ -862,7 +862,7 @@ void registerMaskingCommands(CommandRegistry& registry) {
                       }});
     };
     const ParamSpec iterations{"iterations", T::Number, "Number of passes (1-100). Default 1.", false};
-    auto iters = [](const Args& a) { return std::clamp(int(argNumber(a, "iterations", 1)), 1, 100); };
+    auto iters = [](const Args& a) { return clampArg(a, "iterations", int(argNumber(a, "iterations", 1)), 1, 100); };
     auto adjust = [iters](MicroMaskOp op) {
         return [iters, op](Mesh& m, const Args& a) { return microMaskAdjust(m, op, iters(a)); };
     };
@@ -890,11 +890,11 @@ void registerMaskingCommands(CommandRegistry& registry) {
           false}},
         [](Mesh& m, const Args& a) {
             return maskByCavity(m, float(argNumber(a, "strength", 1.0)),
-                                std::clamp(float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f));
+                                clampArg(a, "threshold", float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f));
         },
         [](Mesh& m, const Args& a) {
             return microMaskByCavity(m, float(argNumber(a, "strength", 1.0)),
-                                     std::clamp(float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f), false);
+                                     clampArg(a, "threshold", float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f), false);
         });
     add("mask_by_peaks", "Mask by Peaks",
         "Mask convex areas (ridges, peaks, sharp edges), replacing the current mask - e.g. to work only in the "
@@ -906,11 +906,11 @@ void registerMaskingCommands(CommandRegistry& registry) {
           false}},
         [](Mesh& m, const Args& a) {
             return maskByPeaks(m, float(argNumber(a, "strength", 1.0)),
-                               std::clamp(float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f));
+                               clampArg(a, "threshold", float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f));
         },
         [](Mesh& m, const Args& a) {
             return microMaskByCavity(m, float(argNumber(a, "strength", 1.0)),
-                                     std::clamp(float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f), true);
+                                     clampArg(a, "threshold", float(argNumber(a, "threshold", 0.02)), -1.0f, 1.0f), true);
         });
     add("mask_by_color", "Mask by Colour",
         "Mask the vertices whose vertex paint is close to a colour (unpainted meshes are white).",

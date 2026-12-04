@@ -134,7 +134,7 @@ void registerDrapeCommands(CommandRegistry& reg) {
                  const std::string fabric = argString(a, "fabric", "cotton");
                  if (!fabricFromName(fabric, q.fabric)) return {false, "cloth_drape: no fabric called " + fabric};
                  q.scale = float(argNumber(a, "scale", 1.0));
-                 q.maxFrames = std::clamp(int(argNumber(a, "frames", 600.0)), 1, 20000);
+                 q.maxFrames = clampArg(a, "frames", int(argNumber(a, "frames", 600.0)), 1, 20000);
                  q.useMask = argBool(a, "masked", true);
                  q.collide = argBool(a, "collide", true);
                  q.windSpeed = float(argNumber(a, "wind", 0.0));

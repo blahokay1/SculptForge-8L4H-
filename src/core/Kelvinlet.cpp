@@ -800,9 +800,9 @@ void registerKelvinletCommands(CommandRegistry& registry) {
                    {"clone_follow", T::Bool, "Detail Clone: stamps turn with the stroke (default true).", false}},
                   [](Document& doc, const Args& a) -> CommandResult {
                       KelvinletSettings& k = doc.sculptor.kelvinlet;
-                      k.squash = float(std::clamp(argNumber(a, "squash", k.squash), 0.0, 1.0));
-                      k.sharpness = float(std::clamp(argNumber(a, "sharpness", k.sharpness), 0.0, 1.0));
-                      k.cloneSpacing = float(std::clamp(argNumber(a, "clone_spacing", k.cloneSpacing), 0.25, 3.0));
+                      k.squash = float(clampArg(a, "squash", argNumber(a, "squash", k.squash), 0.0, 1.0));
+                      k.sharpness = float(clampArg(a, "sharpness", argNumber(a, "sharpness", k.sharpness), 0.0, 1.0));
+                      k.cloneSpacing = float(clampArg(a, "clone_spacing", argNumber(a, "clone_spacing", k.cloneSpacing), 0.25, 3.0));
                       k.cloneFollowStroke = argBool(a, "clone_follow", k.cloneFollowStroke);
                       char buf[160];
                       std::snprintf(buf, sizeof buf, "Kelvinlet: Squash %.0f (Poisson's ratio %.2f), Sharpness %.0f, clone spacing %.2f",

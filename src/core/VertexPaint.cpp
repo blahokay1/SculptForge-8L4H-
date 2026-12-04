@@ -465,7 +465,7 @@ void registerPaintCommands(CommandRegistry& registry) {
                       if (std::string why = paintBlocked(doc.mesh); !why.empty()) return {false, why};
                       if (paintsTexture(doc.mesh)) {
                           Mesh& m = doc.mesh;
-                          const float amount = std::clamp(float(argNumber(a, "strength", 1.0)), 0.0f, 1.0f);
+                          const float amount = clampArg(a, "strength", float(argNumber(a, "strength", 1.0)), 0.0f, 1.0f);
                           std::vector<float> w(m.vertexCount());
                           for (uint32_t v = 0; v < m.vertexCount(); ++v)
                               w[v] = (area == PaintArea::Unmasked ? 1.0f - m.maskAt(v)
@@ -580,8 +580,8 @@ void registerPaintCommands(CommandRegistry& registry) {
                       if (std::string why = paintBlocked(doc.mesh); !why.empty()) return {false, why};
                       if (paintsTexture(doc.mesh)) {
                           Mesh& m = doc.mesh;
-                          std::vector<float> w = cavityMap(m, std::clamp(int(argNumber(a, "smoothing", 2)), 0, 50));
-                          const float strength = std::clamp(float(argNumber(a, "strength", 0.7)), 0.0f, 1.0f);
+                          std::vector<float> w = cavityMap(m, clampArg(a, "smoothing", int(argNumber(a, "smoothing", 2)), 0, 50));
+                          const float strength = clampArg(a, "strength", float(argNumber(a, "strength", 0.7)), 0.0f, 1.0f);
                           for (uint32_t v = 0; v < m.vertexCount(); ++v) w[v] *= strength * (1.0f - m.maskAt(v));
                           UndoRecord r = captureTexture(m, "Paint Cavity");
                           const size_t n = textureFill(m, c, w);

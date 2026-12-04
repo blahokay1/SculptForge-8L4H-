@@ -198,7 +198,7 @@ void registerFaceCommands(CommandRegistry& registry) {
                       MorphAnimation take;
                       std::string error;
                       if (!loadFaceTake(argString(a, "path"), take, error)) return {false, error};
-                      const float fps = float(std::clamp(argNumber(a, "fps", 30.0), 1.0, 240.0));
+                      const float fps = float(clampArg(a, "fps", argNumber(a, "fps", 30.0), 1.0, 240.0));
                       MorphAnimation baked = resampleMorphAnimation(take, fps);
                       setBakedFaceAnimation(doc, &baked);
                       char buf[96];

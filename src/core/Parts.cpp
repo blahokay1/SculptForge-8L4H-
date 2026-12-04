@@ -923,7 +923,7 @@ void registerPartCommands(CommandRegistry& reg) {
                          extent = std::max({extent, e.x, e.y, e.z});
                      }
                      if (extent <= 0.0f) extent = 2.0f;
-                     const float size = extent * float(std::clamp(argNumber(a, "size", 0.35), 0.05, 2.0));
+                     const float size = extent * float(clampArg(a, "size", argNumber(a, "size", 0.35), 0.05, 2.0));
                      // The dense sculpting mesh Append has always made, or the low-poly cage; the settings given here
                      // (and later, part_primitive) override either.
                      PrimitiveSpec s = primitiveDefaults(type, argBool(a, "low_poly", false));

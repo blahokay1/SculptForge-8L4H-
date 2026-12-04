@@ -778,7 +778,7 @@ VdmImportOptions importOptions(const Args& a) {
     o.flipX = argBool(a, "flip_x", false);
     o.flipY = argBool(a, "flip_y", false);
     o.flipZ = argBool(a, "flip_z", false);
-    o.scale = float(std::clamp(argNumber(a, "scale", 1.0), -100.0, 100.0));
+    o.scale = float(clampArg(a, "scale", argNumber(a, "scale", 1.0), -100.0, 100.0));
     return o;
 }
 
@@ -865,7 +865,7 @@ void registerVdmCommands(CommandRegistry& registry) {
                   "2 x 2 grid seen from the top, its border masked; the other Parts are hidden. Then vdm_capture.",
                   {{"resolution", T::Number, "Quads per side (16-1024). Default 256; divide it for finer detail.", false}},
                   [](Document& doc, const Args& a) -> CommandResult {
-                      const int res = std::clamp(int(argNumber(a, "resolution", 256)), 16, 1024);
+                      const int res = clampArg(a, "resolution", int(argNumber(a, "resolution", 256)), 16, 1024);
                       for (auto& s : doc.parts) s.visible = false;
                       doc.addPart(makeVdmPlane(res), doc.uniquePartName("VDM Plane"));
                       doc.activePartInfo().visible = true;
@@ -929,7 +929,7 @@ void registerVdmCommands(CommandRegistry& registry) {
                       p.viewDir = view;
                       p.radius = float(argNumber(a, "radius", 0.0));
                       if (!(p.radius > 0.0f)) p.radius = diag * 0.04f;
-                      p.strength = float(std::clamp(argNumber(a, "strength", 0.5), 0.0, 1.0));
+                      p.strength = float(clampArg(a, "strength", argNumber(a, "strength", 0.5), 0.0, 1.0));
                       p.invert = argBool(a, "invert", false);
                       p.alphaUp = up * std::cos(angle) - right * std::sin(angle);
                       p.vdm = doc.brushVdm.get();

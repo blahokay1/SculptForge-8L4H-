@@ -331,13 +331,13 @@ void registerGarmentDrapeCommands(CommandRegistry& reg) {
                  pl.facing = glm::normalize(pl.facing);
                  if (glm::length(glm::cross(pl.facing, pl.up)) < 1e-4f) return {false, "garment_place: up can't be along facing"};
                  pl.up = glm::normalize(pl.up);
-                 pl.turnDegrees = std::clamp(float(argNumber(a, "turn", pl.turnDegrees)), -360.0f, 360.0f);
-                 pl.wrapDegrees = std::clamp(float(argNumber(a, "wrap", pl.wrapDegrees)), 0.0f, 360.0f);
-                 pl.gapMm = std::clamp(float(argNumber(a, "gap_mm", pl.gapMm)), 0.0f, 1000.0f);
+                 pl.turnDegrees = clampArg(a, "turn", float(argNumber(a, "turn", pl.turnDegrees)), -360.0f, 360.0f);
+                 pl.wrapDegrees = clampArg(a, "wrap", float(argNumber(a, "wrap", pl.wrapDegrees)), 0.0f, 360.0f);
+                 pl.gapMm = clampArg(a, "gap_mm", float(argNumber(a, "gap_mm", pl.gapMm)), 0.0f, 1000.0f);
                  pl.placed = true;
                  p.place = pl;
                  if (a.count("units_per_metre")) {
-                     pat.unitsPerMetre = std::clamp(float(argNumber(a, "units_per_metre", 1.0)), 1e-4f, 1e4f);
+                     pat.unitsPerMetre = clampArg(a, "units_per_metre", float(argNumber(a, "units_per_metre", 1.0)), 1e-4f, 1e4f);
                  } else if (pat.unitsPerMetre <= 0.0f) {
                      pat.unitsPerMetre = sceneUnitsPerMetre(doc);
                  }
@@ -368,8 +368,8 @@ void registerGarmentDrapeCommands(CommandRegistry& reg) {
                  std::string error;
                  if (!garmentDrapeScene(doc, pat, scene, error)) return {false, "garment_drape: " + error};
                  const DrapeResult r = garmentDrapeToRest(scene, garmentSettings(pat),
-                                                          std::clamp(int(argNumber(a, "frames", 900.0)), 1, 20000),
-                                                          std::clamp(int(argNumber(a, "sew_frames", kSewFrames)), 0, 2000));
+                                                          clampArg(a, "frames", int(argNumber(a, "frames", 900.0)), 1, 20000),
+                                                          clampArg(a, "sew_frames", int(argNumber(a, "sew_frames", kSewFrames)), 0, 2000));
                  Mesh mesh = drapedMesh(pat, scene.mesh, r.positions);
                  if (mesh.triangleCount() == 0) return {false, "garment_drape: the garment came out empty"};
                  const size_t tris = mesh.triangleCount();

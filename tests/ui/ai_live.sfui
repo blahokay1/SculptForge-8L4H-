@@ -42,6 +42,17 @@ expect_text "AI connected: Claude Code"
 expect_value undo_ai == 1
 shot ai-live-badge
 
+# A command's reply carries the structured result its listed outputSchema promises (the MCP SDK throws without it).
+ai_client send {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"mesh_info","arguments":{}}}
+ai_client expect structuredContent":{
+# A misspelt argument is refused, not silently dropped for the default.
+ai_client send {"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"subdivide","arguments":{"level":1}}}
+ai_client expect no parameter 'level'
+expect_value undo_ai == 1
+# A number brought into range is said.
+ai_client send {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"decimate","arguments":{"ratio":5}}}
+ai_client expect ratio 5 is out of range: used 1
+
 # Outside the project: asks first. Deny tells the tool not to retry.
 ai_client send {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"export_glb","arguments":{"path":"/tmp/elsewhere/out.glb"}}}
 wait_value ai_link_state == 4 5

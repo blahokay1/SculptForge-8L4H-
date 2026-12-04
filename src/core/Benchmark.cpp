@@ -170,7 +170,7 @@ void registerPerformanceCommands(CommandRegistry& registry) {
                   "round, then divided: subdivision levels like a real sculpt), for measuring brushes on heavy meshes.",
                   {{"millions", ParamSpec::Type::Number, "Triangles in millions (0.01-200, default 5).", false}},
                   [](Document& doc, const Args& a) -> CommandResult {
-                      const double m = std::clamp(argNumber(a, "millions", 5.0), 0.01, 200.0);
+                      const double m = clampArg(a, "millions", argNumber(a, "millions", 5.0), 0.01, 200.0);
                       doc.setMesh(makeBenchSphere(size_t(m * 1e6)), "Sphere");
                       doc.path.clear();
                       return {true, "Created benchmark sphere with " + std::to_string(doc.mesh.triangleCount()) + " triangles"};

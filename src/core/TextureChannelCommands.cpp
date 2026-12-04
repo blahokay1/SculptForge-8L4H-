@@ -160,7 +160,7 @@ void registerTextureChannelCommands(CommandRegistry& reg) {
                      if (off & (1u << c)) changed |= setChannelEnabled(t, Channel(c), false);
                  }
                  if (strength) {
-                     const float s = std::clamp(float(argNumber(a, "height_normal_strength", 4.0)), 0.0f, 100.0f);
+                     const float s = clampArg(a, "height_normal_strength", float(argNumber(a, "height_normal_strength", 4.0)), 0.0f, 100.0f);
                      changed |= s != t.heightNormalStrength;
                      t.heightNormalStrength = s;
                      t.markAllDirty();
@@ -193,7 +193,7 @@ void registerTextureChannelCommands(CommandRegistry& reg) {
                  uint32_t add = 0;
                  auto number = [&](const char* key, float& out, Channel c) {
                      if (!a.contains(key)) return;
-                     out = std::clamp(float(argNumber(a, key, out)), 0.0f, 1.0f);
+                     out = clampArg(a, key, float(argNumber(a, key, out)), 0.0f, 1.0f);
                      add |= channelBit(c);
                  };
                  if (a.contains("color")) {
@@ -293,7 +293,7 @@ void registerTextureChannelCommands(CommandRegistry& reg) {
                  TextureLayer& l = t.layers[size_t(i)];
                  LayerChannel& lc = l.channels[size_t(c)];
                  lc.enabled = argBool(a, "enabled", lc.enabled);
-                 const float opacity = std::clamp(float(argNumber(a, "opacity", layerChannelOpacity(t, i, c))), 0.0f, 1.0f);
+                 const float opacity = clampArg(a, "opacity", float(argNumber(a, "opacity", layerChannelOpacity(t, i, c))), 0.0f, 1.0f);
                  if (c == Channel::BaseColor) {
                      l.blend = BlendMode(blend);
                      l.opacity = opacity;

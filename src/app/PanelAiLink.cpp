@@ -18,6 +18,7 @@
 #include "app/Theme.h"
 #include "app/Ui.h"
 #include "cli/McpAttach.h"
+#include "cli/McpScene.h"
 #include "cli/McpServer.h"
 #include "cli/McpTools.h"
 #include "core/AuditLog.h"
@@ -338,7 +339,8 @@ void App::pollAiLink() {
         labelAiUndo(r.part, r.undoCount, r.revision);
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - r.start).count();
         auditLive(s.session->client(), r.call.name, r.call.args, done.ok, done.message, int64_t(ms));
-        s.send(link::AiLinkSession::resultReply(r.call.id, done.ok, done.message));
+        s.send(link::AiLinkSession::resultReply(r.call.id, done.ok, done.message,
+                                                mcpStructuredResult(doc_, done.ok, done.message, int64_t(ms))));
     }
     // One message at a time; none while a dialog waits for the user or a command works on a worker.
     while (!s.waiting.empty() && !s.confirm && !s.running && s.session && s.session->state() != link::AiLinkSession::State::Closed) {
@@ -382,6 +384,14 @@ void App::pollAiLink() {
                 auditLive(s.session->client(), name, step.call.args, false, why);
                 s.send(link::AiLinkSession::resultReply(step.call.id, false, why));
                 break;
+            }
+            // Checked before the dialog, which then shows what will run.
+            if (cmd && !mcpIsLiveTool(name) && !link::AiLinkPolicy::hidden(name)) {
+                if (const std::string problem = fitArgs(*cmd, step.call.args); !problem.empty()) {
+                    auditLive(s.session->client(), name, step.call.args, false, problem);
+                    s.send(link::AiLinkSession::resultReply(step.call.id, false, problem));
+                    break;
+                }
             }
             s.session->policy.projectDir = macroProjectDir();
             link::AiDecision d = s.session->policy.classify(mcpIsLiveTool(name) ? nullptr : cmd, name, step.call.args);
@@ -432,7 +442,8 @@ void App::aiLinkExecute(const link::AiLinkCall& call) {
     }
     labelAiUndo(part, before, revision);
     auditLive(s.session->client(), call.name, call.args, lastCommandOk_, status_, elapsedMs());
-    s.send(link::AiLinkSession::resultReply(call.id, lastCommandOk_, status_));
+    s.send(link::AiLinkSession::resultReply(call.id, lastCommandOk_, status_,
+                                            mcpStructuredResult(doc_, lastCommandOk_, status_, elapsedMs())));
 }
 
 uint32_t App::activePartInfoId() const { return doc_.activePartInfo().id; }
