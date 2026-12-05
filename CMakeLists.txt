@@ -153,6 +153,7 @@ add_library(sculptforge_core STATIC
   src/core/EnginePresets.cpp
   src/core/Masking.cpp
   src/core/Cut.cpp
+  src/core/BooleanBlend.cpp
   src/core/MeshBoolean.cpp
   src/core/PartBoolean.cpp
   src/core/CloseHoles.cpp
@@ -1172,6 +1173,9 @@ if(SCULPTFORGE_BUILD_TESTS)
   # Adaptive Detail tiles, step 0 (10x scoreboard axis 2): a standalone tile-store prototype's memory, undo ring, page re-resolve and LOD walk on the floor (tests/tools/tiles_probe_bench.cpp).
   add_executable(sf_tiles_probe_bench tests/tools/tiles_probe_bench.cpp)
   target_link_libraries(sf_tiles_probe_bench PRIVATE sculptforge_core)
+  # The scene Boolean on a sculpted base with many cutters: preview per change, Make Boolean Mesh, peak RSS (tests/tools/boolean_bench.cpp).
+  add_executable(sf_boolean_bench tests/tools/boolean_bench.cpp)
+  target_link_libraries(sf_boolean_bench PRIVATE sculptforge_core)
   # Nightly (and the 3060 sanity row: pc.sh . -L nightly -R '^remesh_bench$' -V): the matrix at the UI defaults.
   add_test(NAME remesh_bench COMMAND sf_remesh_bench --runs 3 --tris 1000,10000,100000,1000000 --bumpy)
   set_tests_properties(remesh_bench PROPERTIES LABELS nightly TIMEOUT 1800)
@@ -1786,6 +1790,9 @@ if(SCULPTFORGE_BUILD_TESTS)
     sculptforge_ui_test(whats_new_no_dropped_frame_1920 whats_new_no_dropped_frame --size 1920x1080)
     sculptforge_ui_test(selection_space_1440 selection_space --size 1440x900)
     sculptforge_ui_test(selection_space_2880 selection_space --size 2880x1800)
+    # The Boolean blend slider and the rounded seam it previews and makes (tests/ui/boolean_blend.sfui), at the review sizes.
+    sculptforge_ui_test(boolean_blend_1440 boolean_blend --size 1440x900)
+    sculptforge_ui_test(boolean_blend_2880 boolean_blend --size 2880x1800)
     # Preferences > Navigation: hold keys, drag gestures, pen buttons, warnings (tests/ui/nav_bindings.sfui), at the review sizes.
     sculptforge_ui_test(nav_bindings_1440 nav_bindings --size 1440x900)
     sculptforge_ui_test(nav_bindings_2880 nav_bindings --size 2880x1800)
